@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Map - Mining Detection Tool</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <style>
+        body { margin: 0; padding: 0; }
+        #map { height: 100vh; width: 100%; }
+        .map-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .legend {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            z-index: 1000;
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .legend i {
+            width: 18px;
+            height: 18px;
+            float: left;
+            margin-right: 8px;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    
+    <div class="map-controls">
+        <h5>Map Controls</h5>
+        <div class="mb-3">
+            <label class="form-label">Base Layer:</label>
+            <select class="form-select" id="baseLayer">
+                <option value="osm">OpenStreetMap</option>
+                <option value="satellite">Satellite</option>
+                <option value="terrain">Terrain</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <button class="btn btn-primary btn-sm" onclick="toggleMiningAreas()">Toggle Mining Areas</button>
+        </div>
+        <div class="mb-3">
+            <button class="btn btn-success btn-sm" onclick="fitToBounds()">Fit to Bounds</button>
+        </div>
+        <div class="mb-3">
+            <button class="btn btn-info btn-sm" onclick="exportData()">Export Data</button>
+        </div>
+    </div>
+
+    <div class="legend">
+        <h6>Legend</h6>
+        <div><i style="background: red;"></i> Mining Areas</div>
+        <div><i style="background: blue;"></i> Authorized Areas</div>
+        <div><i style="background: orange;"></i> Illegal Mining</div>
+    </div>
+
+    <script>
+        let map;
+        let miningLayer;
+        let authorizedLayer;
+        let illegalLayer;
+        let currentBaseLayer;
+
+        // Initialize map
+        function initMap() {
+            map = L.map('map').setView([0, 0], 2);
+            
+            // Base layers
+            const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            });
+            
+            const satelliteLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+                attribution: '© Google',
+                subdomains: ['mt0', 'mt1', 'mt2', 'mt3']
+            });
+            
+            const terrainLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenTopoMap'
+            });
+            
+            // Add default layer
+            currentBaseLayer = osmLayer;
+            currentBaseLayer.addTo(map);
+            
+            // Store layers for switching
+            window.baseLayers = {
+                osm: osmLayer,
+                satellite: satelliteLayer,
+                terrain: terrainLayer
+            };
+            
+            // Load mining data
+            loadMiningData();
+        }
+
+        function loadMiningData() {
+            // Mock mining areas data
+            const miningData = {
+                "type": "FeatureCollection",
+                "features": [
+                    {
+                        "type": "Feature",
+                        "geometry": {
+                            "type": "Polygon",
+                            "coordinates": [[[0, 0], [0.01, 0], [0.01, 0.01], [0, 0.01], [0, 0]]]
+                        },
+                        "properties": {
+                            "area_m2": 10000,
+                            "depth": 5.2,
+                            "volume": 52000,
+                            "status": "active"
+                        }
+                    },
+                    {
+                        "type": "Feature",
+                        "geometry": {
+                            "type": "Polygon",
+                            "coordinates": [[[0.02, 0.02], [0.03, 0.02], [0.03, 0.03], [0.02, 0.03], [0.02, 0.02]]]
+                        },
+                        "properties": {
+                            "area_m2": 5000,
+                            "depth": 3.8,
+                            "volume": 19000,
+                            "status": "active"
+                        }
+                    },
+                    {
+                        "type": "Feature",
+                        "geometry": {
+                            "type": "Polygon",
+                            "coordinates": [[[0.05, 0.05], [0.06, 0.05], [0.06, 0.06], [0.05, 0.06], [0.05, 0.05]]]
+                        },
+                        "properties": {
+                            "area_m2": 8000,
+                            "depth": 7.1,
+                            "volume": 56800,
+                            "status": "illegal"
+                        }
+                    }
+                ]
+            };
+
+            // Add mining areas
+            miningLayer = L.geoJSON(miningData, {
+                style: function(feature) {
+                    const status = feature.properties.status;
+                    return {
+                        color: status === 'illegal' ? 'orange' : 'red',
+                        fillColor: status === 'illegal' ? 'orange' : 'red',
+                        fillOpacity: 0.5,
+                        weight: 2
+                    };
+                },
+                onEachFeature: function(feature, layer) {
+                    const props = feature.properties;
+                    layer.bindPopup(`
+                        <b>Mining Area</b><br>
+                        Area: ${props.area_m2} m²<br>
+                        Depth: ${props.depth} m<br>
+                        Volume: ${props.volume} m³<br>
+                        Status: ${props.status}
+                    `);
+                }
+            }).addTo(map);
+
+            // Fit map to data bounds
+            map.fitBounds(miningLayer.getBounds());
+        }
+
+        // Control functions
+        function toggleMiningAreas() {
+            if (map.hasLayer(miningLayer)) {
+                map.removeLayer(miningLayer);
+            } else {
+                map.addLayer(miningLayer);
+            }
+        }
+
+        function fitToBounds() {
+            if (miningLayer) {
+                map.fitBounds(miningLayer.getBounds());
+            }
+        }
+
+        function exportData() {
+            // Export mining data as GeoJSON
+            const data = miningLayer.toGeoJSON();
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'mining_areas.geojson';
+            link.click();
+        }
+
+        // Base layer switching
+        document.getElementById('baseLayer').addEventListener('change', function() {
+            const selectedLayer = this.value;
+            
+            // Remove current base layer
+            map.removeLayer(currentBaseLayer);
+            
+            // Add new base layer
+            currentBaseLayer = window.baseLayers[selectedLayer];
+            currentBaseLayer.addTo(map);
+        });
+
+        // Initialize map when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initMap();
+        });
+    </script>
+</body>
+</html>
+

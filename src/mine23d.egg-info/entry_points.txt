@@ -1,0 +1,2 @@
+[console_scripts]
+mine23d = mine23d.cli:main

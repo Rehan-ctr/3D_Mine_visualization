@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mining Detection Tool</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 0;
+        }
+        .feature-card {
+            transition: transform 0.3s ease;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        .map-container {
+            height: 400px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .upload-area {
+            border: 2px dashed #007bff;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            background: #f8f9fa;
+        }
+        .upload-area:hover {
+            background: #e9ecef;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-mountain"></i> Mine23D
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#features">Features</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#upload">Upload</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#map">Map</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 mb-4">Open Crust Mining Activity Detection</h1>
+            <p class="lead mb-4">Advanced 3D Visualization and Analysis Tool</p>
+            <p class="mb-4">Detect, analyze, and visualize mining activities using satellite imagery and machine learning</p>
+            <a href="#upload" class="btn btn-light btn-lg">Get Started</a>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-5">Key Features</h2>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="card feature-card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-satellite fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">Satellite Analysis</h5>
+                            <p class="card-text">Process EO/SAR satellite imagery with advanced preprocessing and atmospheric correction.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card feature-card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-brain fa-3x text-success mb-3"></i>
+                            <h5 class="card-title">AI Detection</h5>
+                            <p class="card-text">Machine learning algorithms including Random Forest and CNN for accurate mining detection.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card feature-card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-cube fa-3x text-warning mb-3"></i>
+                            <h5 class="card-title">3D Visualization</h5>
+                            <p class="card-text">Interactive 3D scenes with volume calculations using Simpson's method.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upload Section -->
+    <section id="upload" class="py-5 bg-light">
+        <div class="container">
+            <h2 class="text-center mb-5">Upload Data</h2>
+            <div class="alert alert-warning" role="alert">
+                <strong>Demo Mode:</strong> Currently showing sample data. Upload real satellite imagery and DEM data to run actual mining detection analysis.
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="upload-area" onclick="document.getElementById('satelliteFile').click()">
+                        <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
+                        <h5>Satellite Imagery</h5>
+                        <p>Upload EO/SAR satellite images (GeoTIFF, JPEG, PNG)</p>
+                        <input type="file" id="satelliteFile" accept=".tif,.tiff,.jpg,.jpeg,.png" style="display: none;">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="upload-area" onclick="document.getElementById('demFile').click()">
+                        <i class="fas fa-mountain fa-3x text-success mb-3"></i>
+                        <h5>DEM Data</h5>
+                        <p>Upload Digital Elevation Model (GeoTIFF, SRTM, ASTER)</p>
+                        <input type="file" id="demFile" accept=".tif,.tiff,.hgt" style="display: none;">
+                    </div>
+                </div>
+            </div>
+        <div class="text-center mt-4">
+            <button class="btn btn-primary btn-lg" onclick="startAnalysis()">
+                <i class="fas fa-play"></i> Start Analysis
+            </button>
+            <button class="btn btn-secondary btn-lg ms-2" onclick="showDemoData()">
+                <i class="fas fa-eye"></i> Show Demo Data
+            </button>
+        </div>
+        </div>
+    </section>
+
+    <!-- Map Section -->
+    <section id="map" class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-5">Interactive Map</h2>
+            <div class="map-container" id="mapContainer">
+                <div class="d-flex align-items-center justify-content-center h-100">
+                    <div class="text-center">
+                        <i class="fas fa-map fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">Map will load after analysis</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results" class="py-5 bg-light" style="display: none;">
+        <div class="container">
+            <h2 class="text-center mb-5">Analysis Results</h2>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-primary" id="totalAreas">0</h3>
+                            <p class="card-text">Mining Areas Detected</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-success" id="totalArea">0 ha</h3>
+                            <p class="card-text">Total Area</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-warning" id="totalVolume">0 m³</h3>
+                            <p class="card-text">Total Volume</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-info" id="avgDepth">0 m</h3>
+                            <p class="card-text">Average Depth</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4">
+        <div class="container text-center">
+            <p>&copy; 2025 Mine23D - Open Crust Mining Detection Tool</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
+    <script>
+        let map;
+        let miningLayer;
+
+        // Initialize map when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initMap();
+        });
+
+        function initMap() {
+            map = L.map('mapContainer').setView([0, 0], 2);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+        }
+
+        function startAnalysis() {
+            const satelliteFile = document.getElementById('satelliteFile').files[0];
+            const demFile = document.getElementById('demFile').files[0];
+
+            if (!satelliteFile) {
+                alert('Please upload satellite imagery first');
+                return;
+            }
+
+            // Show loading state
+            const button = event.target;
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+            button.disabled = true;
+
+            // Upload files and run real analysis
+            uploadAndAnalyze(satelliteFile, demFile, button, originalText);
+        }
+
+        async function uploadAndAnalyze(satelliteFile, demFile, button, originalText) {
+            try {
+                // Upload satellite image
+                const formData = new FormData();
+                formData.append('file', satelliteFile);
+                
+                const uploadResponse = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!uploadResponse.ok) {
+                    throw new Error('Upload failed');
+                }
+                
+                const uploadResult = await uploadResponse.json();
+                console.log('Upload result:', uploadResult);
+
+                // Run analysis
+                const analysisResponse = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        satellite_path: uploadResult.file_path,
+                        dem_path: demFile ? 'uploaded_dem.tif' : null,
+                        method: 'random_forest'
+                    })
+                });
+
+                if (!analysisResponse.ok) {
+                    throw new Error('Analysis failed');
+                }
+
+                const analysisResult = await analysisResponse.json();
+                console.log('Analysis result:', analysisResult);
+
+                // Update results with real data
+                updateResults(analysisResult);
+
+                // Show results section
+                document.getElementById('results').style.display = 'block';
+                document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+
+                // Add real mining areas to map
+                addRealMiningAreas(analysisResult.mining_areas);
+
+            } catch (error) {
+                console.error('Analysis error:', error);
+                alert('Analysis failed: ' + error.message);
+                
+                // Fallback to demo data
+                updateResults({
+                    totalAreas: 15,
+                    totalArea: 45.2,
+                    totalVolume: 125000,
+                    avgDepth: 8.5
+                });
+                addMockMiningAreas();
+            } finally {
+                // Reset button
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        }
+
+        function updateResults(results) {
+            document.getElementById('totalAreas').textContent = results.totalAreas;
+            document.getElementById('totalArea').textContent = results.totalArea + ' ha';
+            document.getElementById('totalVolume').textContent = results.totalVolume.toLocaleString() + ' m³';
+            document.getElementById('avgDepth').textContent = results.avgDepth + ' m';
+        }
+
+        function addMockMiningAreas() {
+            // Mock mining areas data
+            const mockData = {
+                "type": "FeatureCollection",
+                "features": [
+                    {
+                        "type": "Feature",
+                        "geometry": {
+                            "type": "Polygon",
+                            "coordinates": [[[0, 0], [0.01, 0], [0.01, 0.01], [0, 0.01], [0, 0]]]
+                        },
+                        "properties": {
+                            "area_m2": 10000,
+                            "depth": 5.2
+                        }
+                    },
+                    {
+                        "type": "Feature",
+                        "geometry": {
+                            "type": "Polygon",
+                            "coordinates": [[[0.02, 0.02], [0.03, 0.02], [0.03, 0.03], [0.02, 0.03], [0.02, 0.02]]]
+                        },
+                        "properties": {
+                            "area_m2": 5000,
+                            "depth": 3.8
+                        }
+                    }
+                ]
+            };
+
+            // Add mining areas to map
+            miningLayer = L.geoJSON(mockData, {
+                style: {
+                    color: 'red',
+                    fillColor: 'red',
+                    fillOpacity: 0.5,
+                    weight: 2
+                },
+                onEachFeature: function(feature, layer) {
+                    layer.bindPopup(`
+                        <b>Mining Area</b><br>
+                        Area: ${feature.properties.area_m2} m²<br>
+                        Depth: ${feature.properties.depth} m
+                    `);
+                }
+            }).addTo(map);
+
+            // Fit map to mining areas
+            map.fitBounds(miningLayer.getBounds());
+        }
+
+        function addRealMiningAreas(miningAreasData) {
+            if (miningAreasData && miningAreasData.features) {
+                addMiningAreasToMap(miningAreasData);
+            } else {
+                console.warn('No valid mining areas data received');
+                addMockMiningAreas();
+            }
+        }
+
+        function addMiningAreasToMap(geoJsonData) {
+            // Clear existing mining areas
+            if (miningLayer) {
+                map.removeLayer(miningLayer);
+            }
+
+            // Add mining areas to map
+            miningLayer = L.geoJSON(geoJsonData, {
+                style: function(feature) {
+                    return {
+                        color: 'red',
+                        fillColor: 'red',
+                        fillOpacity: 0.5,
+                        weight: 2
+                    };
+                },
+                onEachFeature: function(feature, layer) {
+                    const props = feature.properties;
+                    let popupContent = '<b>Mining Area</b><br>';
+                    if (props.area_m2) popupContent += 'Area: ' + props.area_m2 + ' m²<br>';
+                    if (props.depth) popupContent += 'Depth: ' + props.depth + ' m<br>';
+                    if (props.volume) popupContent += 'Volume: ' + props.volume + ' m³<br>';
+                    if (props.confidence) popupContent += 'Confidence: ' + (props.confidence * 100).toFixed(1) + '%';
+                    
+                    layer.bindPopup(popupContent);
+                }
+            }).addTo(map);
+
+            // Fit map to mining areas
+            if (geoJsonData.features && geoJsonData.features.length > 0) {
+                map.fitBounds(miningLayer.getBounds());
+            }
+        }
+
+        function showDemoData() {
+            // Show demo results
+            updateResults({
+                totalAreas: 15,
+                totalArea: 45.2,
+                totalVolume: 125000,
+                avgDepth: 8.5
+            });
+
+            // Show results section
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+
+            // Add demo mining areas to map
+            addMockMiningAreas();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+# Configuration file for Open Crust Mining Activity Detection Tool
+
+# Detection settings
+detection:
+  method: "random_forest"  # Options: random_forest, cnn, threshold
+  threshold: 0.5
+  window_size: 64
+  step_size: 32
+  confidence_threshold: 0.7
+
+# Volume calculation settings
+volume_calculation:
+  method: "simpson"  # Options: simpson, trapezoidal, grid, contour
+  reference_elevation: null  # Auto-calculate if null
+  pixel_area: null  # Auto-calculate if null
+
+# Visualization settings
+visualization:
+  output_format: "png"  # Options: png, jpg, tiff
+  resolution: 1920
+  dpi: 300
+  colormap: "terrain"  # Options: terrain, viridis, plasma, etc.
+  opacity: 0.7
+  show_scalar_bar: true
+  show_axes: true
+
+# 3D visualization settings
+3d_visualization:
+  camera_position: "iso"  # Options: iso, xy, xz, yz
+  lighting: true
+  shadows: true
+  antialiasing: true
+  background_color: [0.1, 0.1, 0.1]
+  export_formats: ["gltf", "obj", "ply"]
+
+# Web interface settings
+web_interface:
+  host: "0.0.0.0"
+  port: 8000
+  debug: false
+  app_type: "flask"  # Options: flask, fastapi
+  cors_enabled: true
+  static_files: "static"
+  templates: "templates"
+
+# Data processing settings
+data_processing:
+  max_file_size: "100MB"
+  supported_formats: ["tif", "tiff", "geotiff", "img", "hdf"]
+  compression: "lzw"
+  nodata_value: -9999
+  coordinate_system: "EPSG:4326"
+
+# Machine learning settings
+machine_learning:
+  random_forest:
+    n_estimators: 100
+    max_depth: 10
+    random_state: 42
+    n_jobs: -1
+  
+  cnn:
+    input_channels: 3
+    num_classes: 2
+    epochs: 50
+    batch_size: 32
+    learning_rate: 0.001
+    optimizer: "adam"
+    loss_function: "cross_entropy"
+
+# Output settings
+output:
+  base_directory: "output"
+  create_subdirectories: true
+  timestamp_folders: true
+  file_naming: "timestamp"  # Options: timestamp, sequential, custom
+  
+  # Subdirectories
+  subdirectories:
+    mining_areas: "mining_areas"
+    volumes: "volumes"
+    visualizations: "visualizations"
+    reports: "reports"
+    models: "models"
+
+# Logging settings
+logging:
+  level: "INFO"  # Options: DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/mine23d.log"
+  max_size: "10MB"
+  backup_count: 5
+
+# Database settings (if using database)
+database:
+  enabled: false
+  type: "sqlite"  # Options: sqlite, postgresql, mysql
+  host: "localhost"
+  port: 5432
+  name: "mine23d"
+  username: null
+  password: null
+
+# API settings
+api:
+  version: "v1"
+  rate_limit: "100/hour"
+  authentication: false
+  api_key: null
+  cors_origins: ["*"]
+
+# Performance settings
+performance:
+  max_workers: 4
+  memory_limit: "2GB"
+  cache_size: "100MB"
+  enable_caching: true
+  parallel_processing: true
+
+# Security settings
+security:
+  allowed_file_types: ["tif", "tiff", "geotiff", "img", "hdf", "geojson", "shp"]
+  max_upload_size: "100MB"
+  sanitize_filenames: true
+  validate_geometry: true
+
+# Development settings
+development:
+  debug_mode: false
+  verbose_output: false
+  save_intermediate_results: false
+  profile_performance: false
+  test_mode: false
+
